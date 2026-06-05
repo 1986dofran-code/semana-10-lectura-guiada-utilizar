@@ -109,6 +109,9 @@ No borres todo el archivo. Trabaja por partes y prueba cada cambio.
 
 Responde en `evidencias/cuestionario_glosario.md`.
 
+15. ¿Por qué interpretar correctamente los mensajes ayuda a mejorar una aplicación?
+
+---
 1. ¿Qué es una salida en un programa?
 2. ¿Qué significa interpretar un mensaje del sistema?
 3. ¿Qué debería mostrar el sistema si el usuario ingresa letras en un campo numérico?
@@ -123,9 +126,29 @@ Responde en `evidencias/cuestionario_glosario.md`.
 12. ¿Por qué es útil comparar el resultado esperado con el resultado obtenido?
 13. ¿Qué mensaje debería aparecer si un campo obligatorio está vacío?
 14. Menciona tres tipos de salidas en una página web.
-15. ¿Por qué interpretar correctamente los mensajes ayuda a mejorar una aplicación?
 
----
+solucion
+
+1-Es la información que un programa muestra después de ejecutar una acción (texto, mensaje, tabla, alerta, etc.).
+2-Significa entender si el mensaje indica error, advertencia, éxito o una instrucción y qué acción requiere el usuario.
+3-Un mensaje de error indicando que la entrada no es un número válido.
+4-Es un mensaje de éxito.
+5-Es un mensaje de advertencia.
+6Se debe comparar el resultado esperado (lo que debería ocurrir según la especificación) con el resultado obtenido (lo que realmente devuelve el sistema).
+7-Puede existir un error de lógica, una fórmula mal aplicada o datos de entrada inválidos.
+8-La consola del navegador (DevTools → Console).
+9-La cantidad debe ser un número válido” es más clara, porque explica el problema en palabras comprensibles; NaN o undefined son términos técnicos y confusos para usuarios.
+10-Comprobar que lo que entrega el sistema coincide con la función o comportamiento que se definió como objetivo.
+11-Que una operación o conversión produjo un valor “Not a Number”: la entrada no pudo convertirse a número o la operación no produjo un número válido.
+12-Porque permite detectar fallos, confirmar correctitud y localizar discrepancias entre la especificación y la implementación.
+Un mensaje de error indicando que el campo es obligatorio (por ejemplo: “Este campo es obligatorio”).
+13-Mensajes en pantalla (bloques de texto), alertas/diálogos y resultados en tablas (o gráficos).
+14-Mensajes en pantalla (bloques de texto), alertas/diálogos y resultados en tablas (o gráficos).
+
+
+
+
+
 
 ## 9. Glosario
 

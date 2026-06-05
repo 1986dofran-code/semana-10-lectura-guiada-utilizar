@@ -48,19 +48,7 @@ const casosPrueba = [
   }
 ];
 
-const elementos = {
-  dia: document.getElementById("dia"),
-  leche: document.getElementById("leche"),
-  maiz: document.getElementById("maiz"),
-  responsable: document.getElementById("responsable"),
-  salidaSistema: document.getElementById("salidaSistema"),
-  interpretacion: document.getElementById("interpretacion"),
-  validacionObjetivo: document.getElementById("validacionObjetivo"),
-  tablaPruebas: document.getElementById("tablaPruebas"),
-  btnValidar: document.getElementById("btnValidar"),
-  btnCasos: document.getElementById("btnCasos"),
-  btnLimpiar: document.getElementById("btnLimpiar")
-};
+let elementos;
 
 function obtenerDatosFormulario() {
   return {
@@ -72,34 +60,126 @@ function obtenerDatosFormulario() {
 }
 
 // TODO-S10-JS-01: Esta función genera una salida inicial, pero todavía no valida bien.
-// Problema intencional: suma textos y acepta datos inválidos como si fueran correctos.
+// Se mejora para convertir cantidades, rechazar campos vacíos, negativos y datos no numéricos.
 function procesarRegistro(datos) {
-  const total = datos.leche + datos.maiz;
+  const dia = datos.dia.trim();
+  const responsable = datos.responsable.trim();
+  const lecheTexto = datos.leche.trim();
+  const maizTexto = datos.maiz.trim();
+
+  const errores = [];
+  const advertencias = [];
+
+  if (!dia) errores.push("El campo Día o fecha es obligatorio.");
+  if (!responsable) errores.push("El campo Responsable es obligatorio.");
+  if (!lecheTexto) errores.push("El campo Litros de leche es obligatorio.");
+  if (!maizTexto) errores.push("El campo Kilos de maíz es obligatorio.");
+
+  const leche = Number(lecheTexto);
+  const maiz = Number(maizTexto);
+
+  if (!errores.length) {
+    if (Number.isNaN(leche)) errores.push("La cantidad de leche debe ser un número válido.");
+    if (Number.isNaN(maiz)) errores.push("La cantidad de maíz debe ser un número válido.");
+  }
+
+  if (!errores.length) {
+    if (leche < 0) errores.push("La cantidad de leche no puede ser negativa.");
+    if (maiz < 0) errores.push("La cantidad de maíz no puede ser negativa.");
+  }
+
+  if (errores.length) {
+    return {
+      tipo: "error",
+      mensaje: `Error: ${errores.join(" ")}`,
+      entrada: { dia, responsable, leche: lecheTexto, maiz: maizTexto },
+      total: null
+    };
+  }
+
+  if (leche === 0 || maiz === 0) {
+    advertencias.push("Al menos una cantidad es cero; verifica si el registro es correcto.");
+  }
+
+  if ((leche > 0 && leche < 5) || (maiz > 0 && maiz < 10)) {
+    advertencias.push("Alguna cantidad es baja y puede indicar una producción insuficiente.");
+  }
+
+  if (leche > 5000 || maiz > 1500) {
+    advertencias.push("Alguna cantidad es inusualmente alta y puede ser un error de captura.");
+  }
+
+  const total = leche + maiz;
+
+  if (advertencias.length) {
+    return {
+      tipo: "advertencia",
+      mensaje: `Advertencia: ${advertencias.join(" ")}`,
+      entrada: { dia, responsable, leche, maiz },
+      total
+    };
+  }
 
   return {
     tipo: "exito",
-    mensaje: `Registro procesado. Total reportado: ${total}`,
-    entrada: datos,
+    mensaje: `Éxito: registro válido. Total reportado = ${leche} litros de leche + ${maiz} kg de maíz = ${total}.`,
+    entrada: { dia, responsable, leche, maiz },
     total
   };
 }
 
 // TODO-S10-JS-02: Mejora esta función para explicar el tipo de mensaje generado.
 function interpretarMensaje(resultado) {
-  return "Pendiente: interpreta si el mensaje es error, advertencia o éxito.";
+  if (resultado.tipo === "error") {
+    return "Error: el sistema detectó un problema y no procesó el registro. Revisa los datos ingresados.";
+  }
+
+  if (resultado.tipo === "advertencia") {
+    return "Advertencia: el registro se procesó, pero hay valores inusuales que requieren revisión.";
+  }
+
+  if (resultado.tipo === "exito") {
+    return "Éxito: el registro cumple el objetivo y la salida es correcta para los datos ingresados.";
+  }
+
+  return "Mensaje desconocido: revisa el resultado del sistema.";
 }
 
 // TODO-S10-JS-03: Mejora esta función para comparar esperado vs. obtenido.
 function validarObjetivo(resultado, esperadoTipo) {
+  const cumple = resultado.tipo === esperadoTipo;
+  const mensajeBase = `Se esperaba '${esperadoTipo}' y se obtuvo '${resultado.tipo}'.`;
+
+  if (cumple) {
+    return {
+      cumple: true,
+      detalle: `Cumple: ${mensajeBase}`
+    };
+  }
+
+  let detalle = `No cumple: ${mensajeBase}`;
+
+  if (esperadoTipo === "exito" && resultado.tipo === "advertencia") {
+    detalle = `No cumple: el resultado obtuvo advertencia cuando se esperaba un éxito. ${mensajeBase}`;
+  }
+
+  if (esperadoTipo === "advertencia" && resultado.tipo === "exito") {
+    detalle = `No cumple: el sistema no advirtió un valor inusual. ${mensajeBase}`;
+  }
+
+  if (esperadoTipo === "error" && resultado.tipo === "exito") {
+    detalle = `No cumple: se aceptó un registro erróneo. ${mensajeBase}`;
+  }
+
   return {
     cumple: false,
-    detalle: "Pendiente: compara el resultado esperado con el resultado obtenido."
+    detalle
   };
 }
 
 function mostrarSalida(resultado, esperadoTipo = null) {
   elementos.salidaSistema.textContent = resultado.mensaje;
-  elementos.salidaSistema.className = "salida";
+  elementos.salidaSistema.className = `salida ${resultado.tipo}`;
   elementos.interpretacion.textContent = interpretarMensaje(resultado);
 
   if (esperadoTipo) {
@@ -152,8 +232,33 @@ function limpiar() {
   elementos.tablaPruebas.innerHTML = '<tr><td colspan="6">Sin pruebas ejecutadas.</td></tr>';
 }
 
-elementos.btnValidar.addEventListener("click", validarFormulario);
-elementos.btnCasos.addEventListener("click", ejecutarCasosPrueba);
-elementos.btnLimpiar.addEventListener("click", limpiar);
+document.addEventListener("DOMContentLoaded", () => {
+  elementos = {
+    dia: document.getElementById("dia"),
+    leche: document.getElementById("leche"),
+    maiz: document.getElementById("maiz"),
+    responsable: document.getElementById("responsable"),
+    salidaSistema: document.getElementById("salidaSistema"),
+    interpretacion: document.getElementById("interpretacion"),
+    validacionObjetivo: document.getElementById("validacionObjetivo"),
+    tablaPruebas: document.getElementById("tablaPruebas"),
+    btnValidar: document.getElementById("btnValidar"),
+    btnCasos: document.getElementById("btnCasos"),
+    btnLimpiar: document.getElementById("btnLimpiar")
+  };
 
-console.info("Validador de Salidas Rurales iniciado. Revisa las marcas TODO-S10 en js/app.js.");
+  // Comprobar que los elementos existen antes de usar
+  if (!elementos.salidaSistema || !elementos.btnValidar) {
+    console.warn("Inicialización parcial: algunos elementos del DOM no se encontraron.");
+    return;
+  }
+
+  elementos.btnValidar.addEventListener("click", validarFormulario);
+  elementos.btnCasos.addEventListener("click", ejecutarCasosPrueba);
+  elementos.btnLimpiar.addEventListener("click", limpiar);
+
+  // Estado inicial
+  limpiar();
+
+  console.info("Validador de Salidas Rurales iniciado.");
+});
